@@ -1,0 +1,109 @@
+// AFK Journey ascension calculator — pure logic (browser + Node).
+// Số liệu: tổng hợp từ Prydwen / gacha.gg / playafkjourney (bảng Ascension).
+// Nếu game cập nhật, chỉ cần sửa bảng TIERS bên dưới.
+(function (root) {
+  const PITY = 40;               // 40 roll chắc chắn ra tướng rate-up
+  const DIAMONDS_PER_PULL = 75;  // 3000 kim cương / 40 roll
+
+  // copies = số bản sao cần thêm cho bước này, acorns = Faction Acorn cần thêm.
+  // Tướng nhận lần đầu ở bậc Epic (bản sao đầu tiên).
+  const TIERS = {
+    S: [
+      { name: 'Epic', copies: 1, acorns: 0 },
+      { name: 'Epic+', copies: 1, acorns: 0 },
+      { name: 'Legendary', copies: 0, acorns: 50 },
+      { name: 'Legendary+', copies: 2, acorns: 0 },
+      { name: 'Mythic', copies: 0, acorns: 100 },
+      { name: 'Mythic+', copies: 2, acorns: 0 },
+      { name: 'Supreme', copies: 0, acorns: 200 },
+      { name: 'Supreme+', copies: 2, acorns: 0 },
+      { name: 'Paragon 1', copies: 6, acorns: 0 },
+      { name: 'Paragon 2', copies: 6, acorns: 0 },
+      { name: 'Paragon 3', copies: 9, acorns: 0 },
+      { name: 'Paragon 4', copies: 9, acorns: 0 },
+    ],
+    CH: [ // Celestial / Hypogean: không dùng Acorn
+      { name: 'Epic', copies: 1, acorns: 0 },
+      { name: 'Epic+', copies: 1, acorns: 0 },
+      { name: 'Legendary', copies: 2, acorns: 0 },
+      { name: 'Legendary+', copies: 2, acorns: 0 },
+      { name: 'Mythic', copies: 2, acorns: 0 },
+      { name: 'Mythic+', copies: 2, acorns: 0 },
+      { name: 'Supreme', copies: 2, acorns: 0 },
+      { name: 'Supreme+', copies: 2, acorns: 0 },
+      { name: 'Paragon 1', copies: 4, acorns: 0 },
+      { name: 'Paragon 2', copies: 4, acorns: 0 },
+      { name: 'Paragon 3', copies: 6, acorns: 0 },
+      { name: 'Paragon 4', copies: 6, acorns: 0 },
+    ],
+  };
+
+  const TARGETS = ['Supreme+', 'Paragon 2', 'Paragon 4'];
+
+  function cumulative(type) {
+    let c = 0, a = 0;
+    return TIERS[type].map(t => { c += t.copies; a += t.acorns; return { name: t.name, copies: c, acorns: a }; });
+  }
+
+  // Số roll tối đa (worst case) để có k bản sao, khi đã quay `pity` roll chưa ra.
+  function pullsForCopies(k, pity) { return k <= 0 ? 0 : Math.max(0, PITY * k - pity); }
+  // Số bản sao chắc chắn có với n roll.
+  function copiesFromPulls(n, pity) { return Math.floor((n + pity) / PITY); }
+
+  function calculate(input) {
+    const type = input.type === 'CH' ? 'CH' : 'S';
+    const tickets = Math.max(0, Math.floor(input.tickets || 0));
+    const diamonds = Math.max(0, Math.floor(input.diamonds || 0));
+    const owned = Math.max(0, Math.floor(input.copies || 0));
+    const pity = Math.min(PITY - 1, Math.max(0, Math.floor(input.pity || 0)));
+    const acornsOwned = type === 'S' ? Math.max(0, Math.floor(input.acorns || 0)) : 0;
+
+    const pullsAvailable = tickets + Math.floor(diamonds / DIAMONDS_PER_PULL);
+    const cum = cumulative(type);
+
+    const targets = TARGETS.map(name => {
+      const t = cum.find(x => x.name === name);
+      const copiesNeeded = Math.max(0, t.copies - owned);
+      const pulls = pullsForCopies(copiesNeeded, pity);
+      const ticketsUsed = Math.min(tickets, pulls);
+      const diamondPulls = pulls - ticketsUsed;
+      const diamondsNeeded = diamondPulls * DIAMONDS_PER_PULL;
+      const acornsNeeded = Math.max(0, t.acorns - acornsOwned);
+      return {
+        name, totalCopies: t.copies, copiesNeeded, pulls, ticketsUsed,
+        diamondsNeeded, diamondsShort: Math.max(0, diamondsNeeded - diamonds),
+        acornsTotal: t.acorns, acornsNeeded,
+        enough: pulls <= pullsAvailable && acornsNeeded === 0,
+      };
+    });
+
+    const guaranteed = copiesFromPulls(pullsAvailable, pity);
+    const totalCopies = owned + guaranteed;
+    let maxTier = null, maxIdx = -1;
+    cum.forEach((t, i) => { if (t.copies <= totalCopies && t.acorns <= acornsOwned) { maxTier = t.name; maxIdx = i; } });
+    // Bậc tối đa nếu chỉ tính bản sao (thiếu Acorn)
+    let maxByCopies = null;
+    cum.forEach(t => { if (t.copies <= totalCopies) maxByCopies = t.name; });
+    const next = cum[maxIdx + 1] || null;
+    let nextInfo = null;
+    if (next) {
+      const need = Math.max(0, next.copies - owned);
+      const pulls = pullsForCopies(need, pity);
+      nextInfo = {
+        name: next.name,
+        extraPulls: Math.max(0, pulls - pullsAvailable),
+        extraAcorns: Math.max(0, next.acorns - acornsOwned),
+      };
+    }
+    const leftoverPulls = pullsAvailable; // hiển thị tổng roll
+
+    return {
+      type, pity, owned, tickets, diamonds, acornsOwned, pullsAvailable: leftoverPulls,
+      guaranteedCopies: guaranteed, totalCopies, maxTier, maxByCopies, next: nextInfo,
+      targets, table: cum,
+    };
+  }
+
+  const api = { PITY, DIAMONDS_PER_PULL, TIERS, TARGETS, cumulative, pullsForCopies, copiesFromPulls, calculate };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AFKCalc = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFK Journey Ascension Calc</title>
+<style>
+  :root { --bg:#0f1220; --card:#181c2e; --line:#2a3050; --text:#e8eaf6; --muted:#9aa0c3; --ok:#4ade80; --bad:#f87171; --acc:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:#0c0f1b; color:var(--text); font-size:15px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:3px; }
+  .summary { font-size:16px; }
+  .summary b { color:var(--acc); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px 6px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .scroll { overflow-x:auto; }
+  tr.reached td:first-child::before { content:"✓ "; color:var(--ok); }
+  details summary { cursor:pointer; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>AFK Journey – Tính tài nguyên Ascension</h1>
+  <p class="sub">Pity banner rate-up: 40 roll = 1 bản sao chắc chắn · 40 vé = 3000 kim cương (75 💎/roll). Tính theo trường hợp xấu nhất (luôn ra ở pity).</p>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label for="type">Loại tướng</label>
+        <select id="type">
+          <option value="S">S-Level (Mythic thường)</option>
+          <option value="CH">Celestial / Hypogean</option>
+        </select>
+      </div>
+      <div>
+        <label for="tickets">Vé banner</label>
+        <input id="tickets" type="number" min="0" value="0" inputmode="numeric">
+      </div>
+      <div>
+        <label for="diamonds">Kim cương</label>
+        <input id="diamonds" type="number" min="0" value="0" inputmode="numeric">
+      </div>
+      <div>
+        <label for="copies">Số bản sao đang có</label>
+        <input id="copies" type="number" min="0" value="0" inputmode="numeric">
+        <div class="hint">Tính cả bản gốc (0 = chưa có tướng)</div>
+      </div>
+      <div>
+        <label for="pity">Pity hiện tại</label>
+        <input id="pity" type="number" min="0" max="39" value="0" inputmode="numeric">
+        <div class="hint">Số roll đã quay chưa ra (0–39)</div>
+      </div>
+      <div id="acornWrap">
+        <label for="acorns">Faction Acorn đang có</label>
+        <input id="acorns" type="number" min="0" value="350" inputmode="numeric">
+        <div class="hint">S-Level cần 350 để lên Supreme+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card summary" id="summary"></div>
+
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Mục tiêu</th><th>Tổng bản sao</th><th>Cần thêm</th><th>Số roll</th><th>Dùng vé</th><th>Cần 💎</th><th>Thiếu 💎</th><th id="acornHead">Thiếu Acorn</th><th>Đủ?</th></tr></thead>
+      <tbody id="targets"></tbody>
+    </table>
+  </div>
+
+  <div class="card scroll">
+    <details>
+      <summary>Bảng bậc đầy đủ (luỹ kế từ khi nhận tướng)</summary>
+      <table style="margin-top:10px">
+        <thead><tr><th>Bậc</th><th>Tổng bản sao</th><th id="acornHead2">Tổng Acorn</th><th>Roll tối đa từ 0</th></tr></thead>
+        <tbody id="tiers"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <p class="note">Số liệu ascension: S-Level cần 8 bản sao + 350 Acorn tới Supreme+, Paragon 1–4 thêm 6/6/9/9 bản sao. Celestial/Hypogean cần 14 bản sao tới Supreme+, Paragon thêm 4/4/6/6. Paragon 4 còn yêu cầu có 15 tướng đạt Paragon 3. Nguồn: Prydwen – Ascension info. Sửa bảng trong <code>calc.js</code> nếu game cập nhật.</p>
+</main>
+<script src="calc.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString('vi-VN');
+  const ids = ['type','tickets','diamonds','copies','pity','acorns'];
+
+  try { const saved = JSON.parse(localStorage.getItem('afkj-calc') || '{}'); ids.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
+
+  function render() {
+    const input = {}; ids.forEach(k => input[k] = k === 'type' ? $(k).value : Number($(k).value) || 0);
+    try { localStorage.setItem('afkj-calc', JSON.stringify(input)); } catch (e) {}
+    const r = AFKCalc.calculate(input);
+    const isS = r.type === 'S';
+    $('acornWrap').style.display = isS ? '' : 'none';
+    $('acornHead').style.display = isS ? '' : 'none';
+    $('acornHead2').style.display = isS ? '' : 'none';
+
+    let s = `Có <b>${fmt(r.pullsAvailable)}</b> roll (${fmt(r.tickets)} vé + ${fmt(Math.floor(r.diamonds / AFKCalc.DIAMONDS_PER_PULL))} từ 💎) → chắc chắn thêm <b>${fmt(r.guaranteedCopies)}</b> bản sao, tổng <b>${fmt(r.totalCopies)}</b>.<br>`;
+    s += r.maxTier ? `Bậc tối đa đạt được: <b>${r.maxTier}</b>` : `Chưa đủ để sở hữu tướng.`;
+    if (isS && r.maxByCopies && r.maxByCopies !== r.maxTier) s += ` <span class="bad">(đủ bản sao cho ${r.maxByCopies} nhưng thiếu Acorn)</span>`;
+    if (r.next) {
+      const parts = [];
+      if (r.next.extraPulls) parts.push(`${fmt(r.next.extraPulls)} roll (${fmt(r.next.extraPulls * AFKCalc.DIAMONDS_PER_PULL)} 💎)`);
+      if (r.next.extraAcorns) parts.push(`${fmt(r.next.extraAcorns)} Acorn`);
+      if (parts.length) s += `<br>Để lên <b>${r.next.name}</b> cần thêm: ${parts.join(' + ')}.`;
+    } else s += ' 🎉';
+    $('summary').innerHTML = s;
+
+    $('targets').innerHTML = r.targets.map(t => `<tr>
+      <td>${t.name === 'Supreme+' ? 'S+ (Supreme+)' : t.name.replace('Paragon ', 'P')}</td>
+      <td>${fmt(t.totalCopies)}</td><td>${fmt(t.copiesNeeded)}</td><td>${fmt(t.pulls)}</td>
+      <td>${fmt(t.ticketsUsed)}</td><td>${fmt(t.diamondsNeeded)}</td>
+      <td class="${t.diamondsShort ? 'bad' : 'ok'}">${fmt(t.diamondsShort)}</td>
+      ${isS ? `<td class="${t.acornsNeeded ? 'bad' : 'ok'}">${fmt(t.acornsNeeded)}</td>` : ''}
+      <td class="${t.enough ? 'ok' : 'bad'}">${t.enough ? 'Đủ' : 'Thiếu'}</td></tr>`).join('');
+
+    $('tiers').innerHTML = r.table.map(t => `<tr class="${t.copies <= r.owned && (!isS || t.acorns <= r.acornsOwned) ? 'reached' : ''}">
+      <td>${t.name}</td><td>${t.copies}</td>${isS ? `<td>${t.acorns}</td>` : ''}<td>${fmt(t.copies * AFKCalc.PITY)}</td></tr>`).join('');
+  }
+  ids.forEach(k => $(k).addEventListener('input', render));
+  render();
+})();
+</script>
+</body>
+</html>
