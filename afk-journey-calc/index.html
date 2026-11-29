@@ -39,7 +39,8 @@
       <div>
         <label for="type">Loại tướng</label>
         <select id="type">
-          <option value="S">S-Level (Mythic thường)</option>
+          <option value="S">S-Level</option>
+          <option value="A">A-Level</option>
           <option value="CH">Celestial / Hypogean</option>
         </select>
       </div>
@@ -64,7 +65,7 @@
       <div id="acornWrap">
         <label for="acorns">Faction Acorn đang có</label>
         <input id="acorns" type="number" min="0" value="350" inputmode="numeric">
-        <div class="hint">S-Level cần 350 để lên Supreme+</div>
+        <div class="hint" id="acornHint">S-Level cần 350 để lên Supreme+</div>
       </div>
     </div>
   </div>
@@ -88,7 +89,7 @@
     </details>
   </div>
 
-  <p class="note">Số liệu ascension: S-Level cần 8 bản sao + 350 Acorn tới Supreme+, Paragon 1–4 thêm 6/6/9/9 bản sao. Celestial/Hypogean cần 14 bản sao tới Supreme+, Paragon thêm 4/4/6/6. Paragon 4 còn yêu cầu có 15 tướng đạt Paragon 3. Nguồn: Prydwen – Ascension info. Sửa bảng trong <code>calc.js</code> nếu game cập nhật.</p>
+  <p class="note">Số liệu theo bảng Ascension requirements của Prydwen. Tổng tới Supreme+: S-Level = bản gốc + 7 bản sao + 350 Acorn; Celestial/Hypogean = bản gốc + 13 bản sao; A-Level = bản gốc + 63 bản sao + 200 Acorn. Từ Supreme+ trở lên (Paragon) cần có <b>25 tướng</b> đạt bậc Supreme+ mới được nâng. Sửa bảng trong <code>calc.js</code> nếu game cập nhật.</p>
 </main>
 <script src="calc.js"></script>
 <script>
@@ -103,7 +104,8 @@
     const input = {}; ids.forEach(k => input[k] = k === 'type' ? $(k).value : Number($(k).value) || 0);
     try { localStorage.setItem('afkj-calc', JSON.stringify(input)); } catch (e) {}
     const r = AFKCalc.calculate(input);
-    const isS = r.type === 'S';
+    const isS = r.type !== 'CH';
+    $('acornHint').textContent = r.type === 'A' ? 'A-Level cần 200 để lên Supreme' : 'S-Level cần 350 để lên Supreme+';
     $('acornWrap').style.display = isS ? '' : 'none';
     $('acornHead').style.display = isS ? '' : 'none';
     $('acornHead2').style.display = isS ? '' : 'none';

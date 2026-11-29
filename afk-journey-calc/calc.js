@@ -1,5 +1,5 @@
 // AFK Journey ascension calculator — pure logic (browser + Node).
-// Số liệu: tổng hợp từ Prydwen / gacha.gg / playafkjourney (bảng Ascension).
+// Số liệu: bảng 'Ascension requirements' của Prydwen (đối chiếu từ ảnh chụp).
 // Nếu game cập nhật, chỉ cần sửa bảng TIERS bên dưới.
 (function (root) {
   const PITY = 40;               // 40 roll chắc chắn ra tướng rate-up
@@ -8,7 +8,24 @@
   // copies = số bản sao cần thêm cho bước này, acorns = Faction Acorn cần thêm.
   // Tướng nhận lần đầu ở bậc Epic (bản sao đầu tiên).
   const TIERS = {
-    S: [
+    // Bảng "Ascension requirements" của Prydwen. Tướng mới nhận ở bậc đầu tiên (1 bản gốc).
+    A: [ // A-Level: bắt đầu ở Elite
+      { name: 'Elite', copies: 1, acorns: 0 },
+      { name: 'Elite+', copies: 1, acorns: 0 },
+      { name: 'Epic', copies: 3, acorns: 0 },
+      { name: 'Epic+', copies: 4, acorns: 0 },
+      { name: 'Legendary', copies: 5, acorns: 0 },
+      { name: 'Legendary+', copies: 8, acorns: 0 },
+      { name: 'Mythic', copies: 10, acorns: 0 },
+      { name: 'Mythic+', copies: 12, acorns: 0 },
+      { name: 'Supreme', copies: 0, acorns: 200 },
+      { name: 'Supreme+', copies: 20, acorns: 0 },
+      { name: 'Paragon 1', copies: 45, acorns: 0 },
+      { name: 'Paragon 2', copies: 45, acorns: 0 },
+      { name: 'Paragon 3', copies: 68, acorns: 0 },
+      { name: 'Paragon 4', copies: 68, acorns: 0 },
+    ],
+    S: [ // S-Level: bắt đầu ở Epic
       { name: 'Epic', copies: 1, acorns: 0 },
       { name: 'Epic+', copies: 1, acorns: 0 },
       { name: 'Legendary', copies: 0, acorns: 50 },
@@ -22,15 +39,15 @@
       { name: 'Paragon 3', copies: 9, acorns: 0 },
       { name: 'Paragon 4', copies: 9, acorns: 0 },
     ],
-    CH: [ // Celestial / Hypogean: không dùng Acorn
+    CH: [ // Celestial / Hypogean: bắt đầu ở Epic, không dùng Acorn
       { name: 'Epic', copies: 1, acorns: 0 },
       { name: 'Epic+', copies: 1, acorns: 0 },
-      { name: 'Legendary', copies: 2, acorns: 0 },
-      { name: 'Legendary+', copies: 2, acorns: 0 },
+      { name: 'Legendary', copies: 1, acorns: 0 },
+      { name: 'Legendary+', copies: 1, acorns: 0 },
       { name: 'Mythic', copies: 2, acorns: 0 },
       { name: 'Mythic+', copies: 2, acorns: 0 },
       { name: 'Supreme', copies: 2, acorns: 0 },
-      { name: 'Supreme+', copies: 2, acorns: 0 },
+      { name: 'Supreme+', copies: 4, acorns: 0 },
       { name: 'Paragon 1', copies: 4, acorns: 0 },
       { name: 'Paragon 2', copies: 4, acorns: 0 },
       { name: 'Paragon 3', copies: 6, acorns: 0 },
@@ -51,12 +68,12 @@
   function copiesFromPulls(n, pity) { return Math.floor((n + pity) / PITY); }
 
   function calculate(input) {
-    const type = input.type === 'CH' ? 'CH' : 'S';
+    const type = TIERS[input.type] ? input.type : 'S';
     const tickets = Math.max(0, Math.floor(input.tickets || 0));
     const diamonds = Math.max(0, Math.floor(input.diamonds || 0));
     const owned = Math.max(0, Math.floor(input.copies || 0));
     const pity = Math.min(PITY - 1, Math.max(0, Math.floor(input.pity || 0)));
-    const acornsOwned = type === 'S' ? Math.max(0, Math.floor(input.acorns || 0)) : 0;
+    const acornsOwned = type !== 'CH' ? Math.max(0, Math.floor(input.acorns || 0)) : 0;
 
     const pullsAvailable = tickets + Math.floor(diamonds / DIAMONDS_PER_PULL);
     const cum = cumulative(type);
