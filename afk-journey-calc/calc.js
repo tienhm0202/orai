@@ -55,7 +55,7 @@
     ],
   };
 
-  const TARGETS = ['Supreme+', 'Paragon 2', 'Paragon 4'];
+  const TARGETS = ['Supreme+', 'Paragon 1', 'Paragon 2', 'Paragon 3', 'Paragon 4'];
 
   function cumulative(type) {
     let c = 0, a = 0;
