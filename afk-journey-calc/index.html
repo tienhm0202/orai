@@ -4,12 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFK Journey Ascension Calc</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f1220">
 <style>
   :root { --bg:#0f1220; --card:#181c2e; --line:#2a3050; --text:#e8eaf6; --muted:#9aa0c3; --ok:#4ade80; --bad:#f87171; --acc:#fbbf24; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:880px; margin:0 auto; padding:24px 16px 48px; }
-  h1 { font-size:22px; margin:0 0 4px; }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  .brand img { width:48px; height:48px; border-radius:10px; flex:none; }
+  h1 { font-size:22px; margin:0; }
   .sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
@@ -31,7 +38,7 @@
 </head>
 <body>
 <main>
-  <h1>AFK Journey – Tính tài nguyên Ascension</h1>
+  <div class="brand"><img src="logo.png" alt="AFK Journey" width="48" height="48"><h1>AFK Journey – Tính tài nguyên Ascension</h1></div>
   <p class="sub">Mặc định: pity 40 roll = 1 bản sao chắc chắn, 1 roll = 1 vé = 300 💎 (10 roll = 3000 💎). Tính theo trường hợp xấu nhất; chỉnh 2 ô cuối nếu thực tế khác.</p>
 
   <div class="card">
@@ -98,7 +105,7 @@
     </details>
   </div>
 
-  <p class="note">Số liệu theo bảng Ascension requirements của Prydwen. Tổng tới Supreme+: S-Level = bản gốc + 7 bản sao + 350 Acorn; Celestial/Hypogean = bản gốc + 13 bản sao; A-Level = bản gốc + 63 bản sao + 200 Acorn. Từ Supreme+ trở lên (Paragon) cần có <b>25 tướng</b> đạt bậc Supreme+ mới được nâng. Sửa bảng trong <code>calc.js</code> nếu game cập nhật.</p>
+  <p class="note">Số liệu theo bảng Ascension requirements của Prydwen. Tổng tới Supreme+: S-Level = bản gốc + 7 bản sao + 350 Acorn; Celestial/Hypogean = bản gốc + 13 bản sao; A-Level = bản gốc + 63 bản sao + 200 Acorn. Từ Supreme+ trở lên (Paragon) cần có <b>25 tướng</b> đạt bậc Supreme+ mới được nâng. Sửa bảng trong <code>calc.js</code> nếu game cập nhật.<br>Công cụ do fan làm, không phải sản phẩm chính thức. AFK Journey và logo thuộc về Farlight Games / Lilith Games.</p>
 </main>
 <script src="calc.js"></script>
 <script>
