@@ -81,9 +81,9 @@
 
   <div class="card scroll">
     <details>
-      <summary>Bảng bậc đầy đủ (luỹ kế từ khi nhận tướng)</summary>
+      <summary>Bảng bậc đầy đủ (bước này = thêm bao nhiêu; tổng = luỹ kế từ khi nhận tướng, gồm bản gốc)</summary>
       <table style="margin-top:10px">
-        <thead><tr><th>Bậc</th><th>Tổng bản sao</th><th id="acornHead2">Tổng Acorn</th><th>Roll tối đa từ 0</th></tr></thead>
+        <thead><tr><th>Bậc</th><th>Bước này (+)</th><th>Tổng bản sao</th><th id="acornHead2">Acorn (bước / tổng)</th><th>Roll tối đa từ 0</th></tr></thead>
         <tbody id="tiers"></tbody>
       </table>
     </details>
@@ -130,7 +130,7 @@
       <td class="${t.enough ? 'ok' : 'bad'}">${t.enough ? 'Đủ' : 'Thiếu'}</td></tr>`).join('');
 
     $('tiers').innerHTML = r.table.map(t => `<tr class="${t.copies <= r.owned && (!isS || t.acorns <= r.acornsOwned) ? 'reached' : ''}">
-      <td>${t.name}</td><td>${t.copies}</td>${isS ? `<td>${t.acorns}</td>` : ''}<td>${fmt(t.copies * AFKCalc.PITY)}</td></tr>`).join('');
+      <td>${t.name}</td><td>${t.stepCopies ? '+' + t.stepCopies : '–'}</td><td>${t.copies}</td>${isS ? `<td>${t.stepAcorns ? '+' + t.stepAcorns + ' / ' : ''}${t.acorns}</td>` : ''}<td>${fmt(t.copies * AFKCalc.PITY)}</td></tr>`).join('');
   }
   ids.forEach(k => $(k).addEventListener('input', render));
   render();

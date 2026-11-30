@@ -59,7 +59,7 @@
 
   function cumulative(type) {
     let c = 0, a = 0;
-    return TIERS[type].map(t => { c += t.copies; a += t.acorns; return { name: t.name, copies: c, acorns: a }; });
+    return TIERS[type].map(t => { c += t.copies; a += t.acorns; return { name: t.name, copies: c, acorns: a, stepCopies: t.copies, stepAcorns: t.acorns }; });
   }
 
   // Số roll tối đa (worst case) để có k bản sao, khi đã quay `pity` roll chưa ra.
