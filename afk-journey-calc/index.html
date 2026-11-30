@@ -32,7 +32,7 @@
 <body>
 <main>
   <h1>AFK Journey – Tính tài nguyên Ascension</h1>
-  <p class="sub">Pity banner rate-up: 40 roll = 1 bản sao chắc chắn · 40 vé = 3000 kim cương (75 💎/roll). Tính theo trường hợp xấu nhất (luôn ra ở pity).</p>
+  <p class="sub">Mặc định: pity 40 roll = 1 bản sao chắc chắn, 1 roll = 1 vé = 300 💎 (10 roll = 3000 💎). Tính theo trường hợp xấu nhất; chỉnh 2 ô cuối nếu thực tế khác.</p>
 
   <div class="card">
     <div class="grid">
@@ -61,6 +61,15 @@
         <label for="pity">Pity hiện tại</label>
         <input id="pity" type="number" min="0" max="39" value="0" inputmode="numeric">
         <div class="hint">Số roll đã quay chưa ra (0–39)</div>
+      </div>
+      <div>
+        <label for="dpp">Kim cương mỗi roll</label>
+        <input id="dpp" type="number" min="1" value="300" inputmode="numeric">
+      </div>
+      <div>
+        <label for="per">Roll mỗi bản sao</label>
+        <input id="per" type="number" min="1" value="40" inputmode="numeric">
+        <div class="hint">40 = xấu nhất (pity). Nhập thấp hơn nếu thực tế ra sớm hơn</div>
       </div>
       <div id="acornWrap">
         <label for="acorns">Faction Acorn đang có</label>
@@ -96,12 +105,13 @@
 (function () {
   const $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('vi-VN');
-  const ids = ['type','tickets','diamonds','copies','pity','acorns'];
+  const ids = ['type','tickets','diamonds','copies','pity','acorns','dpp','per'];
 
   try { const saved = JSON.parse(localStorage.getItem('afkj-calc') || '{}'); ids.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
 
   function render() {
     const input = {}; ids.forEach(k => input[k] = k === 'type' ? $(k).value : Number($(k).value) || 0);
+    input.diamondsPerPull = input.dpp; input.pullsPerCopy = input.per;
     try { localStorage.setItem('afkj-calc', JSON.stringify(input)); } catch (e) {}
     const r = AFKCalc.calculate(input);
     const isS = r.type !== 'CH';
@@ -110,12 +120,12 @@
     $('acornHead').style.display = isS ? '' : 'none';
     $('acornHead2').style.display = isS ? '' : 'none';
 
-    let s = `Có <b>${fmt(r.pullsAvailable)}</b> roll (${fmt(r.tickets)} vé + ${fmt(Math.floor(r.diamonds / AFKCalc.DIAMONDS_PER_PULL))} từ 💎) → chắc chắn thêm <b>${fmt(r.guaranteedCopies)}</b> bản sao, tổng <b>${fmt(r.totalCopies)}</b>.<br>`;
+    let s = `Có <b>${fmt(r.pullsAvailable)}</b> roll (${fmt(r.tickets)} vé + ${fmt(Math.floor(r.diamonds / r.dpp))} từ 💎) → chắc chắn thêm <b>${fmt(r.guaranteedCopies)}</b> bản sao, tổng <b>${fmt(r.totalCopies)}</b>.<br>`;
     s += r.maxTier ? `Bậc tối đa đạt được: <b>${r.maxTier}</b>` : `Chưa đủ để sở hữu tướng.`;
     if (isS && r.maxByCopies && r.maxByCopies !== r.maxTier) s += ` <span class="bad">(đủ bản sao cho ${r.maxByCopies} nhưng thiếu Acorn)</span>`;
     if (r.next) {
       const parts = [];
-      if (r.next.extraPulls) parts.push(`${fmt(r.next.extraPulls)} roll (${fmt(r.next.extraPulls * AFKCalc.DIAMONDS_PER_PULL)} 💎)`);
+      if (r.next.extraPulls) parts.push(`${fmt(r.next.extraPulls)} roll (${fmt(r.next.extraPulls * r.dpp)} 💎)`);
       if (r.next.extraAcorns) parts.push(`${fmt(r.next.extraAcorns)} Acorn`);
       if (parts.length) s += `<br>Để lên <b>${r.next.name}</b> cần thêm: ${parts.join(' + ')}.`;
     } else s += ' 🎉';
@@ -130,7 +140,7 @@
       <td class="${t.enough ? 'ok' : 'bad'}">${t.enough ? 'Đủ' : 'Thiếu'}</td></tr>`).join('');
 
     $('tiers').innerHTML = r.table.map(t => `<tr class="${t.copies <= r.owned && (!isS || t.acorns <= r.acornsOwned) ? 'reached' : ''}">
-      <td>${t.name}</td><td>${t.stepCopies ? '+' + t.stepCopies : '–'}</td><td>${t.copies}</td>${isS ? `<td>${t.stepAcorns ? '+' + t.stepAcorns + ' / ' : ''}${t.acorns}</td>` : ''}<td>${fmt(t.copies * AFKCalc.PITY)}</td></tr>`).join('');
+      <td>${t.name}</td><td>${t.stepCopies ? '+' + t.stepCopies : '–'}</td><td>${t.copies}</td>${isS ? `<td>${t.stepAcorns ? '+' + t.stepAcorns + ' / ' : ''}${t.acorns}</td>` : ''}<td>${fmt(t.copies * r.per)}</td></tr>`).join('');
   }
   ids.forEach(k => $(k).addEventListener('input', render));
   render();

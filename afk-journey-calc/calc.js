@@ -3,7 +3,7 @@
 // Nếu game cập nhật, chỉ cần sửa bảng TIERS bên dưới.
 (function (root) {
   const PITY = 40;               // 40 roll chắc chắn ra tướng rate-up
-  const DIAMONDS_PER_PULL = 75;  // 3000 kim cương / 40 roll
+  const DIAMONDS_PER_PULL = 300; // 3000 kim cương / 10 roll
 
   // copies = số bản sao cần thêm cho bước này, acorns = Faction Acorn cần thêm.
   // Tướng nhận lần đầu ở bậc Epic (bản sao đầu tiên).
@@ -63,28 +63,30 @@
   }
 
   // Số roll tối đa (worst case) để có k bản sao, khi đã quay `pity` roll chưa ra.
-  function pullsForCopies(k, pity) { return k <= 0 ? 0 : Math.max(0, PITY * k - pity); }
+  function pullsForCopies(k, pity, per) { per = per || PITY; return k <= 0 ? 0 : Math.max(0, per * k - pity); }
   // Số bản sao chắc chắn có với n roll.
-  function copiesFromPulls(n, pity) { return Math.floor((n + pity) / PITY); }
+  function copiesFromPulls(n, pity, per) { per = per || PITY; return Math.floor((n + pity) / per); }
 
   function calculate(input) {
     const type = TIERS[input.type] ? input.type : 'S';
     const tickets = Math.max(0, Math.floor(input.tickets || 0));
     const diamonds = Math.max(0, Math.floor(input.diamonds || 0));
     const owned = Math.max(0, Math.floor(input.copies || 0));
-    const pity = Math.min(PITY - 1, Math.max(0, Math.floor(input.pity || 0)));
+    const per = Math.max(1, Math.floor(input.pullsPerCopy || PITY));
+    const dpp = Math.max(1, Math.floor(input.diamondsPerPull || DIAMONDS_PER_PULL));
+    const pity = Math.min(per - 1, Math.max(0, Math.floor(input.pity || 0)));
     const acornsOwned = type !== 'CH' ? Math.max(0, Math.floor(input.acorns || 0)) : 0;
 
-    const pullsAvailable = tickets + Math.floor(diamonds / DIAMONDS_PER_PULL);
+    const pullsAvailable = tickets + Math.floor(diamonds / dpp);
     const cum = cumulative(type);
 
     const targets = TARGETS.map(name => {
       const t = cum.find(x => x.name === name);
       const copiesNeeded = Math.max(0, t.copies - owned);
-      const pulls = pullsForCopies(copiesNeeded, pity);
+      const pulls = pullsForCopies(copiesNeeded, pity, per);
       const ticketsUsed = Math.min(tickets, pulls);
       const diamondPulls = pulls - ticketsUsed;
-      const diamondsNeeded = diamondPulls * DIAMONDS_PER_PULL;
+      const diamondsNeeded = diamondPulls * dpp;
       const acornsNeeded = Math.max(0, t.acorns - acornsOwned);
       return {
         name, totalCopies: t.copies, copiesNeeded, pulls, ticketsUsed,
@@ -94,7 +96,7 @@
       };
     });
 
-    const guaranteed = copiesFromPulls(pullsAvailable, pity);
+    const guaranteed = copiesFromPulls(pullsAvailable, pity, per);
     const totalCopies = owned + guaranteed;
     let maxTier = null, maxIdx = -1;
     cum.forEach((t, i) => { if (t.copies <= totalCopies && t.acorns <= acornsOwned) { maxTier = t.name; maxIdx = i; } });
@@ -105,7 +107,7 @@
     let nextInfo = null;
     if (next) {
       const need = Math.max(0, next.copies - owned);
-      const pulls = pullsForCopies(need, pity);
+      const pulls = pullsForCopies(need, pity, per);
       nextInfo = {
         name: next.name,
         extraPulls: Math.max(0, pulls - pullsAvailable),
@@ -115,7 +117,7 @@
     const leftoverPulls = pullsAvailable; // hiển thị tổng roll
 
     return {
-      type, pity, owned, tickets, diamonds, acornsOwned, pullsAvailable: leftoverPulls,
+      per, dpp, type, pity, owned, tickets, diamonds, acornsOwned, pullsAvailable: leftoverPulls,
       guaranteedCopies: guaranteed, totalCopies, maxTier, maxByCopies, next: nextInfo,
       targets, table: cum,
     };
