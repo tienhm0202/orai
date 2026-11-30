@@ -46,34 +46,34 @@
       </div>
       <div>
         <label for="tickets">Vé banner</label>
-        <input id="tickets" type="number" min="0" value="0" inputmode="numeric">
+        <input autocomplete="off" id="tickets" type="number" min="0" value="0" inputmode="numeric">
       </div>
       <div>
         <label for="diamonds">Kim cương</label>
-        <input id="diamonds" type="number" min="0" value="0" inputmode="numeric">
+        <input autocomplete="off" id="diamonds" type="number" min="0" value="0" inputmode="numeric">
       </div>
       <div>
         <label for="copies">Số bản sao đang có</label>
-        <input id="copies" type="number" min="0" value="0" inputmode="numeric">
+        <input autocomplete="off" id="copies" type="number" min="0" value="0" inputmode="numeric">
         <div class="hint">Tính cả bản gốc (0 = chưa có tướng)</div>
       </div>
       <div>
         <label for="pity">Pity hiện tại</label>
-        <input id="pity" type="number" min="0" max="39" value="0" inputmode="numeric">
+        <input autocomplete="off" id="pity" type="number" min="0" max="39" value="0" inputmode="numeric">
         <div class="hint">Số roll đã quay chưa ra (0–39)</div>
       </div>
       <div>
         <label for="dpp">Kim cương mỗi roll</label>
-        <input id="dpp" type="number" min="1" value="300" inputmode="numeric">
+        <input autocomplete="off" id="dpp" type="number" min="1" value="300" inputmode="numeric">
       </div>
       <div>
         <label for="per">Roll mỗi bản sao</label>
-        <input id="per" type="number" min="1" value="40" inputmode="numeric">
+        <input autocomplete="off" id="per" type="number" min="1" value="40" inputmode="numeric">
         <div class="hint">40 = xấu nhất (pity). Nhập thấp hơn nếu thực tế ra sớm hơn</div>
       </div>
       <div id="acornWrap">
         <label for="acorns">Faction Acorn đang có</label>
-        <input id="acorns" type="number" min="0" value="350" inputmode="numeric">
+        <input autocomplete="off" id="acorns" type="number" min="0" value="350" inputmode="numeric">
         <div class="hint" id="acornHint">S-Level cần 350 để lên Supreme+</div>
       </div>
     </div>
@@ -107,12 +107,12 @@
   const fmt = n => n.toLocaleString('vi-VN');
   const ids = ['type','tickets','diamonds','copies','pity','acorns','dpp','per'];
 
-  try { const saved = JSON.parse(localStorage.getItem('afkj-calc') || '{}'); ids.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
+  try { const saved = JSON.parse(localStorage.getItem('afkj-calc-v2') || '{}'); ids.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
 
   function render() {
     const input = {}; ids.forEach(k => input[k] = k === 'type' ? $(k).value : Number($(k).value) || 0);
     input.diamondsPerPull = input.dpp; input.pullsPerCopy = input.per;
-    try { localStorage.setItem('afkj-calc', JSON.stringify(input)); } catch (e) {}
+    try { localStorage.setItem('afkj-calc-v2', JSON.stringify(input)); } catch (e) {}
     const r = AFKCalc.calculate(input);
     const isS = r.type !== 'CH';
     $('acornHint').textContent = r.type === 'A' ? 'A-Level cần 200 để lên Supreme' : 'S-Level cần 350 để lên Supreme+';
