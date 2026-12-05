@@ -1,0 +1,12 @@
+{
+  "name": "pdm-firefox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Firefox extension: segmented, resumable download manager (IDM-like)",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "lint": "npx web-ext lint --ignore-files \"test/**\" package.json README.md",
+    "start": "npx web-ext run",
+    "build": "npx web-ext build --overwrite-dest --ignore-files \"test/**\" package.json"
+  }
+}

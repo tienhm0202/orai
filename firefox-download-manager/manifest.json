@@ -1,0 +1,53 @@
+{
+  "manifest_version": 2,
+  "name": "PDM – Parallel Download Manager",
+  "short_name": "PDM",
+  "version": "0.1.0",
+  "description": "Bắt link tải xuống, tải song song nhiều part và resume được – giống IDM.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pdm@orai.local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "downloads",
+    "downloads.open",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "notifications",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "src/background/util.js",
+      "src/background/db.js",
+      "src/background/settings.js",
+      "src/background/engine.js",
+      "src/background/main.js",
+      "src/background/capture.js"
+    ],
+    "persistent": true
+  },
+  "browser_action": {
+    "default_title": "PDM – Download Manager",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": false
+  }
+}

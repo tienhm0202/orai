@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>PDM – Cài đặt</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; max-width: 640px; }
+    fieldset { border: 1px solid #8884; border-radius: 8px; margin: 0 0 14px; padding: 8px 14px 12px; }
+    legend { font-weight: 600; padding: 0 4px; }
+    label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    label.block { display: block; }
+    input[type=number] { width: 80px; }
+    textarea { width: 100%; min-height: 80px; font: 13px monospace; }
+    .hint { color: #888; font-size: 12px; }
+    #saved { color: #1a7f37; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <form id="form">
+    <fieldset>
+      <legend>Bắt download</legend>
+      <label><input type="checkbox" name="capture"> Tự động bắt download của Firefox</label>
+      <label>Chỉ bắt file từ <input type="number" name="minSizeMB" min="0" step="0.5"> MB trở lên</label>
+      <label class="block">Đuôi file cần bắt (cách nhau bởi dấu cách, để trống = bắt tất cả)
+        <textarea name="extensions"></textarea>
+      </label>
+      <div class="hint">Download trong cửa sổ riêng tư (private) không bị bắt.</div>
+    </fieldset>
+    <fieldset>
+      <legend>Tải xuống</legend>
+      <label>Số part / kết nối cho mỗi file <input type="number" name="connections" min="1" max="32"></label>
+      <label>Số file tải cùng lúc <input type="number" name="maxConcurrent" min="1" max="10"></label>
+      <label>Số lần thử lại khi mất kết nối <input type="number" name="retries" min="0" max="50"></label>
+      <label><input type="checkbox" name="saveAs"> Hỏi nơi lưu file khi tải xong</label>
+      <label><input type="checkbox" name="notify"> Hiện thông báo khi tải xong / lỗi</label>
+    </fieldset>
+    <button type="button" id="reset">Khôi phục mặc định</button><span id="saved" hidden>Đã lưu ✓</span>
+  </form>
+  <script src="../background/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

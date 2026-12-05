@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>PDM – Download Manager</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../../icons/icon.svg" alt=""> PDM</div>
+    <div class="toolbar">
+      <button id="pauseAll" title="Tạm dừng tất cả">⏸</button>
+      <button id="resumeAll" title="Tiếp tục tất cả">▶</button>
+      <button id="clearCompleted" title="Xoá các file đã xong khỏi danh sách">🧹</button>
+      <button id="openTab" title="Mở trong tab">⤢</button>
+      <button id="openOptions" title="Cài đặt">⚙</button>
+    </div>
+  </header>
+
+  <form id="addForm">
+    <input id="url" type="url" placeholder="Dán link cần tải…" required autocomplete="off">
+    <input id="connections" type="number" min="1" max="32" title="Số part / kết nối">
+    <button type="submit">Tải</button>
+  </form>
+  <div id="formError" class="form-error" hidden></div>
+  <label class="capture"><input type="checkbox" id="capture"> Tự động bắt download của Firefox</label>
+
+  <main id="list"></main>
+  <div id="empty" class="empty" hidden>Chưa có download nào.<br>Bấm vào link tải hoặc chuột phải → <b>Tải bằng PDM</b>.</div>
+
+  <template id="itemTpl">
+    <section class="item">
+      <div class="row">
+        <span class="name"></span>
+        <span class="status"></span>
+      </div>
+      <div class="url"></div>
+      <div class="bar"><div class="bar-inner"></div></div>
+      <div class="row small">
+        <span class="info"></span>
+        <span class="actions"></span>
+      </div>
+      <div class="error" hidden></div>
+    </section>
+  </template>
+
+  <script src="popup.js"></script>
+</body>
+</html>
